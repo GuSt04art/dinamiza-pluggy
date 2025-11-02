@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, pluggyItems, InsertPluggyItem, pluggyAccounts, InsertPluggyAccount, pluggyTransactions, InsertPluggyTransaction } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -87,6 +87,69 @@ export async function getUserByOpenId(openId: string) {
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
 
   return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// Pluggy Helpers
+
+export async function createPluggyItem(data: InsertPluggyItem) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.insert(pluggyItems).values(data);
+}
+
+export async function getPluggyItemsByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(pluggyItems).where(eq(pluggyItems.userId, userId));
+}
+
+export async function getPluggyItemById(itemId: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(pluggyItems).where(eq(pluggyItems.itemId, itemId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getPluggyAccountsByItemId(itemId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(pluggyAccounts).where(eq(pluggyAccounts.itemId, itemId));
+}
+
+export async function createPluggyAccount(data: InsertPluggyAccount) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.insert(pluggyAccounts).values(data);
+}
+
+export async function getPluggyTransactionsByAccountId(accountId: number, limit = 50) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(pluggyTransactions)
+    .where(eq(pluggyTransactions.accountId, accountId))
+    .orderBy((t) => t.date)
+    .limit(limit);
+}
+
+export async function createPluggyTransaction(data: InsertPluggyTransaction) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.insert(pluggyTransactions).values(data);
 }
 
 // TODO: add feature queries here as your schema grows.

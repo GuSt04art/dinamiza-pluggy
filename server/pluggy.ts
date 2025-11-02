@@ -1,0 +1,216 @@
+/**
+ * Pluggy API Helper
+ * Funções auxiliares para integração com a API do Pluggy (Open Finance)
+ */
+
+import axios, { AxiosInstance } from "axios";
+
+const PLUGGY_API_BASE_URL = "https://api.pluggy.ai";
+
+export interface PluggyAuthResponse {
+  apiKey: string;
+  expiresIn: number;
+}
+
+export interface PluggyConnectTokenResponse {
+  connectToken: string;
+  expiresIn: number;
+}
+
+export interface PluggyItem {
+  id: string;
+  connector: {
+    id: number;
+    name: string;
+  };
+  status: string;
+  lastSyncAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PluggyAccount {
+  id: string;
+  type: string;
+  name: string;
+  number: string;
+  balance: number;
+  currency: string;
+  status: string;
+}
+
+export interface PluggyTransaction {
+  id: string;
+  description: string;
+  amount: number;
+  type: string;
+  category: string;
+  date: string;
+  status: string;
+}
+
+class PluggyClient {
+  private apiKey: string | null = null;
+  private apiKeyExpiry: number | null = null;
+  private clientId: string;
+  private clientSecret: string;
+  private client: AxiosInstance;
+
+  constructor(clientId: string, clientSecret: string) {
+    this.clientId = clientId;
+    this.clientSecret = clientSecret;
+    this.client = axios.create({
+      baseURL: PLUGGY_API_BASE_URL,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  }
+
+  /**
+   * Autenticar com Pluggy usando CLIENT_ID e CLIENT_SECRET
+   */
+  async authenticate(): Promise<string> {
+    try {
+      // Verificar se o token ainda é válido
+      if (this.apiKey && this.apiKeyExpiry && Date.now() < this.apiKeyExpiry) {
+        return this.apiKey;
+      }
+
+      const response = await this.client.post<PluggyAuthResponse>("/auth", {
+        clientId: this.clientId,
+        clientSecret: this.clientSecret,
+      });
+
+      this.apiKey = response.data.apiKey;
+      this.apiKeyExpiry = Date.now() + response.data.expiresIn * 1000;
+
+      return this.apiKey;
+    } catch (error) {
+      console.error("[Pluggy] Erro ao autenticar:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Criar um Connect Token para o frontend
+   */
+  async createConnectToken(clientUserId?: string): Promise<string> {
+    try {
+      const apiKey = await this.authenticate();
+
+      const response = await this.client.post<PluggyConnectTokenResponse>(
+        "/connect_token",
+        {
+          clientUserId: clientUserId || undefined,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+          },
+        }
+      );
+
+      return response.data.connectToken;
+    } catch (error) {
+      console.error("[Pluggy] Erro ao criar Connect Token:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Obter informações de um Item (conexão bancária)
+   */
+  async getItem(itemId: string): Promise<PluggyItem> {
+    try {
+      const apiKey = await this.authenticate();
+
+      const response = await this.client.get<PluggyItem>(`/items/${itemId}`, {
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+        },
+      });
+
+      return response.data;
+    } catch (error) {
+      console.error("[Pluggy] Erro ao obter Item:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Obter contas de um Item
+   */
+  async getAccounts(itemId: string): Promise<PluggyAccount[]> {
+    try {
+      const apiKey = await this.authenticate();
+
+      const response = await this.client.get<{ accounts: PluggyAccount[] }>(
+        "/accounts",
+        {
+          params: {
+            itemId,
+          },
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+          },
+        }
+      );
+
+      return response.data.accounts || [];
+    } catch (error) {
+      console.error("[Pluggy] Erro ao obter contas:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Obter transações de uma conta
+   */
+  async getTransactions(
+    accountId: string,
+    from?: string,
+    to?: string
+  ): Promise<PluggyTransaction[]> {
+    try {
+      const apiKey = await this.authenticate();
+
+      const response = await this.client.get<{ transactions: PluggyTransaction[] }>(
+        "/transactions",
+        {
+          params: {
+            accountId,
+            from,
+            to,
+          },
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+          },
+        }
+      );
+
+      return response.data.transactions || [];
+    } catch (error) {
+      console.error("[Pluggy] Erro ao obter transações:", error);
+      throw error;
+    }
+  }
+}
+
+// Singleton instance
+let pluggyClient: PluggyClient | null = null;
+
+export function getPluggyClient(): PluggyClient {
+  if (!pluggyClient) {
+    const clientId = process.env.PLUGGY_CLIENT_ID;
+    const clientSecret = process.env.PLUGGY_CLIENT_SECRET;
+
+    if (!clientId || !clientSecret) {
+      throw new Error("PLUGGY_CLIENT_ID e PLUGGY_CLIENT_SECRET não configurados");
+    }
+
+    pluggyClient = new PluggyClient(clientId, clientSecret);
+  }
+
+  return pluggyClient;
+}

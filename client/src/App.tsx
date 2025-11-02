@@ -11,6 +11,10 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/reports"} component={() => <div className="text-center py-12"><p>Relatórios - Em desenvolvimento</p></div>} />
+      <Route path={"/goals"} component={() => <div className="text-center py-12"><p>Metas - Em desenvolvimento</p></div>} />
+      <Route path={"/marketplace"} component={() => <div className="text-center py-12"><p>Marketplace - Em desenvolvimento</p></div>} />
+      <Route path={"/financing"} component={() => <div className="text-center py-12"><p>Financiamento - Em desenvolvimento</p></div>} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
