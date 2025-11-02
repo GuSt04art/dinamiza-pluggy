@@ -5,16 +5,22 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Bank from "./pages/Bank";
+import Goals from "./pages/Goals";
+import Reports from "./pages/Reports";
+import Financing from "./pages/Financing";
+import Marketplace from "./pages/Marketplace";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
-      <Route path={"/reports"} component={() => <div className="text-center py-12"><p>Relatórios - Em desenvolvimento</p></div>} />
-      <Route path={"/goals"} component={() => <div className="text-center py-12"><p>Metas - Em desenvolvimento</p></div>} />
-      <Route path={"/marketplace"} component={() => <div className="text-center py-12"><p>Marketplace - Em desenvolvimento</p></div>} />
-      <Route path={"/financing"} component={() => <div className="text-center py-12"><p>Financiamento - Em desenvolvimento</p></div>} />
+      <Route path={"/bank"} component={Bank} />
+      <Route path={"/reports"} component={Reports} />
+      <Route path={"/goals"} component={Goals} />
+      <Route path={"/marketplace"} component={Marketplace} />
+      <Route path={"/financing"} component={Financing} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

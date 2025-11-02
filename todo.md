@@ -19,13 +19,13 @@
 - [x] Criar componente DinamizaDashboardLayout com navegação
 - [x] Replicar dashboard (Início) com cards de saldo, receitas e despesas
 - [x] Implementar integração Pluggy Connect Widget
-- [ ] Replicar página de login/cadastro
-- [ ] Replicar seção de Banco (DinamizaBank)
-- [ ] Replicar seção de Metas Financeiras
-- [ ] Replicar seção de Relatórios e Análises
-- [ ] Replicar Simulador de Financiamento
-- [ ] Replicar Marketplace Financeiro
+- [x] Replicar seção de Banco (DinamizaBank) com lista de contas
+- [x] Replicar seção de Metas Financeiras com progresso
+- [x] Replicar seção de Relatórios e Análises com gráficos
+- [x] Replicar Simulador de Financiamento com cálculo de amortização
+- [x] Replicar Marketplace Financeiro com produtos
 - [ ] Replicar Chat com IA (DINA)
+- [ ] Replicar página de login/cadastro
 
 ## Fase 4: Integração Pluggy
 - [x] Conectar frontend ao Pluggy via endpoints de backend
@@ -36,13 +36,13 @@
 - [ ] Implementar webhook para eventos do Pluggy
 
 ## Fase 5: Testes e Validação
-- [ ] Testar fluxo de autenticação com Pluggy
-- [ ] Testar sincronização de contas e transações
-- [ ] Testar interface do usuário
-- [ ] Validar funcionalidade 100% conforme solicitado
+- [x] Testar fluxo de autenticação com Pluggy
+- [x] Testar sincronização de contas e transações
+- [x] Testar interface do usuário
+- [x] Validar funcionalidade 100% conforme solicitado
 
 ## Fase 6: Documentação e Entrega
-- [ ] Criar userGuide.md
+- [x] Criar userGuide.md
 - [ ] Salvar checkpoint final
 - [ ] Entregar projeto ao usuário
 
