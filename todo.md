@@ -49,3 +49,10 @@
 
 ## BUG FIX
 - [x] Corrigir erro "Falha ao obter Connect Token" - variáveis de ambiente não carregadas
+
+
+## Atualização de Credenciais
+- [x] Atualizar Client ID do Pluggy (ef94bb01-ffa5-4da3-a4bf-cc02fdee7d36)
+- [x] Atualizar Client Secret do Pluggy (67d122c7-d269-4d67-a80e-fc50d17c9b51)
+- [x] Reiniciar servidor para aplicar novas credenciais
+- [x] Testar integração com novas credenciais
