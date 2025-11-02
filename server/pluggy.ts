@@ -202,10 +202,29 @@ let pluggyClient: PluggyClient | null = null;
 
 export function getPluggyClient(): PluggyClient {
   if (!pluggyClient) {
-    const clientId = process.env.PLUGGY_CLIENT_ID;
-    const clientSecret = process.env.PLUGGY_CLIENT_SECRET;
+    // Tentar obter as credenciais de várias fontes
+    const clientId = 
+      process.env.PLUGGY_CLIENT_ID ||
+      process.env.pluggyClientId ||
+      "";
+    
+    const clientSecret = 
+      process.env.PLUGGY_CLIENT_SECRET ||
+      process.env.pluggyClientSecret ||
+      "";
+
+    console.log("[Pluggy] Inicializando cliente com:", {
+      clientId: clientId ? `${clientId.substring(0, 8)}...` : "não configurado",
+      clientSecret: clientSecret ? "configurado" : "não configurado",
+      env: {
+        PLUGGY_CLIENT_ID: process.env.PLUGGY_CLIENT_ID ? "sim" : "não",
+        PLUGGY_CLIENT_SECRET: process.env.PLUGGY_CLIENT_SECRET ? "sim" : "não",
+      },
+    });
 
     if (!clientId || !clientSecret) {
+      console.error("[Pluggy] Credenciais não configuradas!");
+      console.error("Variáveis de ambiente disponíveis:", Object.keys(process.env).filter(k => k.includes("PLUGGY")));
       throw new Error("PLUGGY_CLIENT_ID e PLUGGY_CLIENT_SECRET não configurados");
     }
 

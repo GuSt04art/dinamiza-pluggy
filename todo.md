@@ -45,3 +45,7 @@
 - [ ] Criar userGuide.md
 - [ ] Salvar checkpoint final
 - [ ] Entregar projeto ao usuário
+
+
+## BUG FIX
+- [x] Corrigir erro "Falha ao obter Connect Token" - variáveis de ambiente não carregadas
