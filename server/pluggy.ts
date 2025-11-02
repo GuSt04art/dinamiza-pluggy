@@ -9,7 +9,7 @@ const PLUGGY_API_BASE_URL = "https://api.pluggy.ai";
 
 export interface PluggyAuthResponse {
   apiKey: string;
-  expiresIn: number;
+  expiresIn?: number; // Opcional, a API não sempre retorna
 }
 
 export interface PluggyConnectTokenResponse {
@@ -93,7 +93,9 @@ class PluggyClient {
 
       console.log("[Pluggy] Autenticação bem-sucedida!");
       this.apiKey = response.data.apiKey;
-      this.apiKeyExpiry = Date.now() + response.data.expiresIn * 1000;
+      // API Key expira em 2 horas (7200 segundos)
+      const expiresIn = response.data.expiresIn || 7200;
+      this.apiKeyExpiry = Date.now() + expiresIn * 1000;
 
       return this.apiKey;
     } catch (error: any) {
