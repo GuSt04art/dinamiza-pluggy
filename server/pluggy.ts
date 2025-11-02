@@ -77,17 +77,31 @@ class PluggyClient {
         return this.apiKey;
       }
 
+      console.log("[Pluggy] Tentando autenticar com:", {
+        clientId: this.clientId.substring(0, 8) + "...",
+        clientSecret: this.clientSecret.substring(0, 8) + "...",
+      });
+
       const response = await this.client.post<PluggyAuthResponse>("/auth", {
         clientId: this.clientId,
         clientSecret: this.clientSecret,
+      }, {
+        headers: {
+          "Content-Type": "application/json",
+        },
       });
 
+      console.log("[Pluggy] Autenticação bem-sucedida!");
       this.apiKey = response.data.apiKey;
       this.apiKeyExpiry = Date.now() + response.data.expiresIn * 1000;
 
       return this.apiKey;
-    } catch (error) {
-      console.error("[Pluggy] Erro ao autenticar:", error);
+    } catch (error: any) {
+      console.error("[Pluggy] Erro ao autenticar:", {
+        message: error.message,
+        status: error.response?.status,
+        data: error.response?.data,
+      });
       throw error;
     }
   }
@@ -97,6 +111,7 @@ class PluggyClient {
    */
   async createConnectToken(clientUserId?: string): Promise<string> {
     try {
+      console.log("[Pluggy] Criando Connect Token para usuário:", clientUserId);
       const apiKey = await this.authenticate();
 
       const response = await this.client.post<PluggyConnectTokenResponse>(
@@ -111,9 +126,14 @@ class PluggyClient {
         }
       );
 
+      console.log("[Pluggy] Connect Token criado com sucesso!");
       return response.data.connectToken;
-    } catch (error) {
-      console.error("[Pluggy] Erro ao criar Connect Token:", error);
+    } catch (error: any) {
+      console.error("[Pluggy] Erro ao criar Connect Token:", {
+        message: error.message,
+        status: error.response?.status,
+        data: error.response?.data,
+      });
       throw error;
     }
   }
